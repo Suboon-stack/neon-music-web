@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { PageContainer } from '../../components/layout/PageContainer'
-import { editorialAlbums, genres, popularPlaylists, searchMusic, trendingAlbums } from '../../data/discoverCatalog'
+import { editorialAlbums, genres, searchMusic, trendingAlbums } from '../../data/discoverCatalog'
 import type { Genre } from '../../data/discoverCatalog'
-import { albumPath, playlistPath } from '../../data/homeCatalog'
+import { albumPath, playlistPath, playlists as curatedPlaylists } from '../../data/homeCatalog'
 import { TrackList } from '../collections/TrackList'
 import { AlbumArtwork } from '../home/AlbumArtwork'
 import { AlbumCard } from '../home/AlbumCard'
@@ -20,7 +20,7 @@ export function DiscoverPage({ play }: { play: ReturnType<typeof usePreviewPlaye
   const genreCatalog = searchMusic('', genre)
   const trending = trendingAlbums.filter((album) => genreCatalog.albums.includes(album))
   const editorial = editorialAlbums.filter((album) => genreCatalog.albums.includes(album))
-  const playlists = popularPlaylists.filter((playlist) =>
+  const playlists = curatedPlaylists.filter((playlist) =>
     playlist.songIds.some((id) => genreCatalog.songs.some((song) => song.id === id)))
 
   function updateQuery(value: string) {
@@ -77,13 +77,15 @@ export function DiscoverPage({ play }: { play: ReturnType<typeof usePreviewPlaye
               <TrackList
                 songs={genreCatalog.songs}
                 onPlay={(song) => play(genreCatalog.songs.map((item) => item.id), { trackId: song.id })}
+                showFavorites
+                addToPlaylist
                 linkAlbums
               />
             </section>
           )}
           {playlists.length > 0 && (
             <section aria-labelledby="discover-playlists">
-              <h2 className="home-section-title" id="discover-playlists">Popular Playlists</h2>
+              <h2 className="home-section-title" id="discover-playlists">Curated Playlists</h2>
               <ul className="discover-playlists">
                 {playlists.map((playlist) => (
                   <li key={playlist.id} className={`discover-playlist playlist--${playlist.theme}`}>

@@ -7,11 +7,10 @@ interface NavigationLink {
   icon: string
 }
 
-const [homeLink, discoverLink, libraryLink, playlistsLink] = [
+const [homeLink, discoverLink, libraryLink] = [
   { ...routes.home, label: 'Home', icon: 'M3 10l9-7 9 7v10h-6v-6H9v6H3z' },
   { ...routes.discover, label: 'Discover', icon: 'M16 16l5 5M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z' },
   { ...routes.library, label: 'Library', icon: 'M3 5h5v15H3zM8 5h5v15H8zM14 7l4-2 5 13-4 2z' },
-  { ...routes.playlist, label: 'Playlists', icon: 'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11' },
 ]
 
 const playerLink = { ...routes.player, label: 'Now Playing', icon: 'M7 4l14 8-14 8z' }
@@ -22,7 +21,7 @@ function NavigationLinks({ links, activePath }: {
   activePath: string
 }) {
   return links.map(({ path, label, icon }) => (
-    <a key={path} href={`#${path}`} aria-current={path === activePath ? 'page' : undefined}>
+    <a key={path} href={`#${path}`} aria-current={(path === activePath || (path === routes.library.path && activePath === routes.liked.path)) ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={icon} />
       </svg>
@@ -36,7 +35,7 @@ export function Sidebar({ activePath }: { activePath: string }) {
     <aside className="sidebar">
       <a className="brand-link" href="#/"><Brand /></a>
       <nav className="navigation" aria-label="Desktop navigation">
-        <NavigationLinks links={[homeLink, discoverLink, libraryLink, playlistsLink]} activePath={activePath} />
+        <NavigationLinks links={[homeLink, discoverLink, libraryLink]} activePath={activePath} />
         <div className="navigation-divider">
           <NavigationLinks links={[settingsLink]} activePath={activePath} />
         </div>
@@ -51,7 +50,7 @@ export function Sidebar({ activePath }: { activePath: string }) {
 export function MobileNavigation({ activePath }: { activePath: string }) {
   return (
     <nav className="navigation mobile-navigation" aria-label="Mobile navigation">
-      <NavigationLinks links={[homeLink, discoverLink, libraryLink, playerLink, settingsLink]} activePath={activePath} />
+      <NavigationLinks links={[homeLink, discoverLink, libraryLink, settingsLink]} activePath={activePath} />
     </nav>
   )
 }

@@ -39,16 +39,12 @@ export const songs: Song[] = [
   { id: 'amp-static', title: 'Amp Static', artistId: 'neon-demo', durationSeconds: 183 },
 ]
 
-export const homePlaylists: DashboardPlaylist[] = [
-  { id: 'daily-mix-1', name: 'Daily Mix 1', description: 'Pop favorites on rotation.', theme: 'daily', songIds: ['blinding-lights', 'deja-vu', 'castle-on-the-hill'] },
-  { id: 'focus-flow', name: 'Focus Flow', description: 'Settle into your next task.', theme: 'focus', songIds: ['pink-white', 'happier-than-ever'] },
-  { id: 'chill-vibes', name: 'Chill Vibes', description: 'Take the long way home.', theme: 'chill', songIds: ['love', 'pink-white'] },
-]
-
 export const playlists: DashboardPlaylist[] = [
-  ...homePlaylists,
   { id: 'workout-beats', name: 'Workout Beats', description: 'High energy for your next session.', theme: 'workout', songIds: ['signal-flare', 'amp-static', 'blinding-lights'] },
+  { id: 'chill-vibes', name: 'Chill Vibes', description: 'Take the long way home.', theme: 'chill', songIds: ['love', 'pink-white'] },
+  { id: 'focus-flow', name: 'Focus Flow', description: 'Settle into your next task.', theme: 'focus', songIds: ['pink-white', 'happier-than-ever'] },
   { id: 'late-night', name: 'Late Night', description: 'Low lights and slower tempos.', theme: 'night', songIds: ['quiet-hours', 'pink-white', 'paper-kites'] },
+  { id: 'daily-mix-1', name: 'Daily Mix 1', description: 'Pop favorites on rotation.', theme: 'daily', songIds: ['blinding-lights', 'deja-vu', 'castle-on-the-hill'] },
 ]
 
 export function albumPath(id: string) { return `/albums/${id}` }

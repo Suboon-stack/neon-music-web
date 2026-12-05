@@ -1,4 +1,3 @@
-import { albums, albumPath, playlists, playlistPath } from '../data/homeCatalog'
 import { useSyncExternalStore } from 'react'
 
 interface Route {
@@ -13,30 +12,36 @@ export const routes = {
   register: { path: '/register', title: 'Create Account', layout: 'entry' },
   home: { path: '/home', title: 'Home', layout: 'app' },
   discover: { path: '/discover', title: 'Discover', layout: 'app' },
-  album: { path: '/albums/sample-album', title: 'Album Details', layout: 'app' },
   player: { path: '/now-playing', title: 'Now Playing', layout: 'app' },
   library: { path: '/library', title: 'Library', layout: 'app' },
-  playlist: { path: '/playlists/sample-playlist', title: 'Playlist Details', layout: 'app' },
+  liked: { path: '/library/liked-songs', title: 'Liked Songs', layout: 'app' },
+  legacyPlaylists: { path: '/playlists', title: 'Library', layout: 'app' },
   settings: { path: '/settings', title: 'Settings', layout: 'app' },
 } as const satisfies Record<string, Route>
 
 const notFound: Route = { path: '', title: 'Page Not Found', layout: 'entry' }
 
-function subscribeToHash(onChange: () => void) {
-  window.addEventListener('hashchange', onChange)
-  return () => window.removeEventListener('hashchange', onChange)
-}
-
 function readPath() {
   return window.location.hash.slice(1) || '/'
 }
 
-const detailRoutes: Route[] = [
-  ...albums.map((album) => ({ ...routes.album, path: albumPath(album.id), title: album.title })),
-  ...playlists.map((playlist) => ({ ...routes.playlist, path: playlistPath(playlist.id), title: playlist.name })),
-]
+let previousPath: string | undefined
 
-export function useRoute(): Route {
+function subscribeToHash(onChange: () => void) {
+  function handleHashChange(event: HashChangeEvent) {
+    previousPath = new URL(event.oldURL).hash.slice(1) || '/'
+    onChange()
+  }
+
+  window.addEventListener('hashchange', handleHashChange)
+  return () => window.removeEventListener('hashchange', handleHashChange)
+}
+
+export function useRoute(): Route & { previousPath?: string } {
   const path = useSyncExternalStore(subscribeToHash, readPath)
-  return Object.values(routes).find((route) => route.path === path) ?? detailRoutes.find((route) => route.path === path) ?? notFound
+  const route = Object.values(routes).find((route) => route.path === path)
+  if (route) return { ...route, previousPath }
+  if (/^\/albums\/[^/]+$/.test(path)) return { path, title: 'Album unavailable', layout: 'app', previousPath }
+  if (/^\/playlists\/[^/]+$/.test(path)) return { path, title: 'Playlist unavailable', layout: 'app', previousPath }
+  return notFound
 }

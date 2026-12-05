@@ -19,12 +19,17 @@ export function usePreviewPlayer() {
   const [shuffledQueue, setShuffledQueue] = useState<string[] | null>(null)
   const [trackId, setTrackId] = useState(catalogQueue[0])
   const [elapsed, setElapsed] = useState(0)
+  const [previewRun, setPreviewRun] = useState(0)
   const [isRunning, setIsRunning] = useState(false)
   const [repeat, setRepeat] = useState(false)
   const [volume, setVolume] = useState(75)
   const track = songs.find((song) => song.id === trackId) ?? songs[0]
   const isPreviewing = isRunning && (repeat || elapsed < track.durationSeconds)
   const isShuffled = shuffledQueue !== null
+  const order = shuffledQueue ?? queue
+  const currentIndex = order.indexOf(trackId)
+  const upcoming = [...order.slice(currentIndex + 1), ...order.slice(0, currentIndex)]
+    .flatMap((id) => songs.filter((song) => song.id === id))
 
   useEffect(() => {
     if (!isPreviewing) return
@@ -38,7 +43,13 @@ export function usePreviewPlayer() {
       })
     }, 1000)
     return () => window.clearInterval(interval)
-  }, [isPreviewing, repeat, track.id, track.durationSeconds])
+  }, [isPreviewing, previewRun, repeat, track.id, track.durationSeconds])
+
+  function resetProgress() {
+    setElapsed(0)
+    // Restart the timer even when the selected track and play state stay the same.
+    setPreviewRun((run) => run + 1)
+  }
 
   function start(songIds: string[], { trackId: firstId = songIds[0], shuffle = isShuffled } = {}) {
     if (!songIds.includes(firstId)) return
@@ -46,7 +57,7 @@ export function usePreviewPlayer() {
     setQueue(songIds)
     setShuffledQueue(shuffle ? shuffleQueue(songIds, firstId) : null)
     setTrackId(firstId)
-    setElapsed(0)
+    resetProgress()
     setIsRunning(true)
   }
 
@@ -60,12 +71,19 @@ export function usePreviewPlayer() {
     setIsRunning(!isPreviewing)
   }
 
+  function selectTrack(id: string, running: boolean) {
+    if (!order.includes(id)) return
+    setTrackId(id)
+    resetProgress()
+    setIsRunning(running)
+  }
+
   function skip(offset: number) {
-    const order = shuffledQueue ?? queue
-    const index = order.indexOf(trackId)
-    setTrackId(order[(index + offset + order.length) % order.length])
-    setElapsed(0)
-    setIsRunning(isPreviewing)
+    selectTrack(order[(currentIndex + offset + order.length) % order.length], isPreviewing)
+  }
+
+  function playQueuedTrack(id: string) {
+    selectTrack(id, true)
   }
 
   function seek(seconds: number) {
@@ -74,7 +92,7 @@ export function usePreviewPlayer() {
   }
 
   return {
-    track, elapsed, isPreviewing, start, shuffleCollection, toggle, skip, seek, volume, setVolume,
+    track, upcoming, playQueuedTrack, elapsed, isPreviewing, start, shuffleCollection, toggle, skip, seek, volume, setVolume,
     repeat, toggleRepeat: () => {
       if (!isPreviewing) setIsRunning(false)
       setRepeat(!repeat)

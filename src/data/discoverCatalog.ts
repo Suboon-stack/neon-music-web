@@ -1,4 +1,4 @@
-import { albums, artists, playlists, songs } from './homeCatalog'
+import { albums, artists, songs } from './homeCatalog'
 
 export const genres = ['All', 'Pop', 'Hip-Hop', 'R&B', 'Indie', 'Rock', 'Electronic', 'Lo-Fi'] as const
 export type Genre = (typeof genres)[number]
@@ -19,8 +19,6 @@ const sampleGenres: Record<string, Exclude<Genre, 'All'>> = {
 
 export const trendingAlbums = albums.slice(0, 4)
 export const editorialAlbums = [albums[5], albums[4]]
-export const popularPlaylists = ['workout-beats', 'chill-vibes', 'focus-flow', 'late-night']
-  .flatMap((id) => playlists.filter((playlist) => playlist.id === id))
 
 export function searchMusic(query: string, genre: Genre) {
   const term = query.trim().toLowerCase()

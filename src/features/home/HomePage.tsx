@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { albums, albumPath, homePlaylists, playlistPath } from '../../data/homeCatalog'
+import { albums, albumPath } from '../../data/homeCatalog'
 import { AlbumArtwork } from './AlbumArtwork'
-import { FavoriteButton, HomeIcon, PlayButton } from './HomeControls'
+import { AlbumSave } from '../library/AlbumSave'
+import { HomeIcon, PlayButton } from './HomeControls'
 import { AlbumCard } from './AlbumCard'
 import type { usePreviewPlayer } from './usePreviewPlayer'
-
-type PlaylistEntry = (typeof homePlaylists)[number]
 
 function HomeHeader({ heading }: { heading: RefObject<HTMLHeadingElement | null> }) {
   const hour = new Date().getHours()
@@ -27,23 +26,8 @@ function HomeHeader({ heading }: { heading: RefObject<HTMLHeadingElement | null>
   )
 }
 
-function PlaylistCard({ playlist, onPlay }: { playlist: PlaylistEntry; onPlay: () => void }) {
-  return (
-    <li className={`home-playlist playlist--${playlist.theme}`}>
-      <span className="playlist-art" aria-hidden="true" />
-      <a href={`#${playlistPath(playlist.id)}`}>
-        <strong>{playlist.name}</strong>
-        <small>{playlist.description}</small>
-      </a>
-      <PlayButton label={`Preview ${playlist.name}`} onClick={onPlay} />
-    </li>
-  )
-}
-
-export function HomePage({ player, favorites, toggleFavorite }: {
+export function HomePage({ player }: {
   player: ReturnType<typeof usePreviewPlayer>
-  favorites: string[]
-  toggleFavorite: (id: string) => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const featured = albums[0]
@@ -62,7 +46,7 @@ export function HomePage({ player, favorites, toggleFavorite }: {
           <p>{featured.artistName}</p>
           <div className="home-featured-actions">
             <PlayButton text="Play" label={`Play ${featured.title} preview`} onClick={() => player.start(featured.songIds)} />
-            <FavoriteButton label={`Favorite ${featured.title}`} pressed={favorites.includes(`album:${featured.id}`)} onClick={() => toggleFavorite(`album:${featured.id}`)} />
+            <AlbumSave album={featured} />
           </div>
         </div>
         <div className="home-featured-art"><AlbumArtwork album={featured} /></div>
@@ -73,15 +57,6 @@ export function HomePage({ player, favorites, toggleFavorite }: {
         <ul className="home-recent" aria-label="Recently Played albums" tabIndex={0}>
           {albums.map((album) => (
             <AlbumCard key={album.id} album={album} onPlay={() => player.start(album.songIds)} />
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="playlists-title">
-        <h2 className="home-section-title" id="playlists-title">Made For You</h2>
-        <ul className="home-playlists">
-          {homePlaylists.map((playlist) => (
-            <PlaylistCard key={playlist.id} playlist={playlist} onPlay={() => player.start(playlist.songIds)} />
           ))}
         </ul>
       </section>

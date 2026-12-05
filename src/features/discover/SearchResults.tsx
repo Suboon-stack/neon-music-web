@@ -79,6 +79,8 @@ export function SearchResults({ query, genre, tab, setTab, play }: {
           <TrackList
             songs={results.songs}
             onPlay={(song) => play(results.songs.map((item) => item.id), { trackId: song.id })}
+            showFavorites
+            addToPlaylist
             linkAlbums
           />
         </section>
